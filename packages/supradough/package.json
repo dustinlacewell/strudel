@@ -2,7 +2,7 @@
   "name": "supradough",
   "version": "1.2.3",
   "description": "platform agnostic synth and sampler intended for live coding. a reimplementation of superdough.",
-  "main": "index.mjs",
+  "main": "dist/index.mjs",
   "type": "module",
   "publishConfig": {
     "main": "dist/index.mjs"

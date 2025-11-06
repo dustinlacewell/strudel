@@ -58,8 +58,19 @@ export class Cyclist {
 
           // query the pattern for events
           const haps = this.pattern.queryArc(begin, end, { _cps: this.cps, cyclist: 'cyclist' });
+          if (haps.length > 0) {
+            console.log('[audiodbg frame] cyclist queryArc', {
+              begin,
+              end,
+              hapsCount: haps.length,
+              cps: this.cps,
+              phase,
+              t,
+              latency,
+            });
+          }
 
-          haps.forEach((hap) => {
+          haps.forEach((hap, idx) => {
             if (hap.hasOnset()) {
               const targetTime =
                 (hap.whole.begin - this.num_cycles_at_cps_change) / this.cps + this.seconds_at_cps_change + latency;
@@ -67,6 +78,15 @@ export class Cyclist {
               // the following line is dumb and only here for backwards compatibility
               // see https://codeberg.org/uzu/strudel/pulls/1004
               const deadline = targetTime - phase;
+              console.log('[audiodbg] cyclist triggering hap', {
+                hapIndex: idx,
+                s: hap.value?.s,
+                n: hap.value?.n,
+                targetTime,
+                duration,
+                cps: this.cps,
+                hasOnTrigger: !!onTrigger,
+              });
               // this onTrigger has another signature
               onTrigger?.(hap, deadline, duration, this.cps, targetTime);
               if (hap.value.cps !== undefined && this.cps != hap.value.cps) {
@@ -99,6 +119,11 @@ export class Cyclist {
     this.onToggle?.(v);
   }
   async start() {
+    console.log('[audiodbg] cyclist.start() called', {
+      hasPattern: !!this.pattern,
+      cps: this.cps,
+      currentTime: this.getTime?.(),
+    });
     await this.beforeStart?.();
     this.num_ticks_since_cps_change = 0;
     this.num_cycles_at_cps_change = 0;
@@ -106,19 +131,35 @@ export class Cyclist {
       throw new Error('Scheduler: no pattern set! call .setPattern first.');
     }
     logger('[cyclist] start');
+    console.log('[audiodbg] cyclist.start() - starting clock');
     this.clock.start();
     this.setStarted(true);
+    console.log('[audiodbg] cyclist.start() - started, now playing', {
+      started: this.started,
+      clockRunning: this.clock?.running,
+    });
   }
   pause() {
+    console.log('[audiodbg] cyclist.pause() called', { started: this.started });
     logger('[cyclist] pause');
     this.clock.pause();
     this.setStarted(false);
+    console.log('[audiodbg] cyclist.pause() - paused', { started: this.started });
   }
   stop() {
+    console.log('[audiodbg] cyclist.stop() called', {
+      wasStarted: this.started,
+      currentTime: this.getTime?.(),
+      lastEnd: this.lastEnd,
+    });
     logger('[cyclist] stop');
     this.clock.stop();
     this.lastEnd = 0;
     this.setStarted(false);
+    console.log('[audiodbg] cyclist.stop() - stopped', {
+      started: this.started,
+      lastEnd: this.lastEnd,
+    });
   }
   async setPattern(pat, autostart = false) {
     this.pattern = pat;

@@ -166,16 +166,27 @@ export class SuperdoughAudioController {
   nodes = {};
 
   constructor(audioContext) {
+    console.log('[audiodbg] SuperdoughAudioController constructor called', {
+      acState: audioContext.state,
+      acCurrentTime: audioContext.currentTime,
+    });
     this.audioContext = audioContext;
     this.output = new SuperdoughOutput(audioContext);
+    console.log('[audiodbg] SuperdoughOutput created');
   }
 
   reset() {
+    const nodeCount = Object.keys(this.nodes).length;
+    console.log('[audiodbg] SuperdoughAudioController.reset() called', {
+      nodeCount,
+      nodeIds: Object.keys(this.nodes),
+    });
     Array.from(this.nodes).forEach((node) => {
       node.disconnect();
     });
     this.nodes = {};
     this.output.reset();
+    console.log('[audiodbg] SuperdoughAudioController.reset() complete');
   }
 
   duck(targetOrbits, t, onsettime = 0, attacktime = 0.1, depth = 1) {
@@ -201,8 +212,19 @@ export class SuperdoughAudioController {
 
   getOrbit(orbitNum, channels) {
     if (this.nodes[orbitNum] == null) {
+      console.log('[audiodbg] Creating new Orbit', {
+        orbitNum,
+        channels,
+        existingOrbits: Object.keys(this.nodes),
+      });
       this.nodes[orbitNum] = new Orbit(this.audioContext);
       this.output.connectToDestination(this.nodes[orbitNum].output, channels);
+      console.log('[audiodbg] Orbit connected to destination', {
+        orbitNum,
+        totalOrbits: Object.keys(this.nodes).length,
+      });
+    } else {
+      console.log('[audiodbg frame] Reusing existing Orbit', { orbitNum });
     }
     return this.nodes[orbitNum];
   }

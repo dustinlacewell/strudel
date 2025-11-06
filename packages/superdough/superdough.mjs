@@ -371,6 +371,17 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   const ac = getAudioContext();
   const audioController = getSuperdoughAudioController();
 
+  console.log('[audiodbg] superdough called', {
+    s: value?.s,
+    n: value?.n,
+    t,
+    hapDuration,
+    cps,
+    acCurrentTime: ac.currentTime,
+    acState: ac.state,
+    timeDiff: (t - ac.currentTime).toFixed(3),
+  });
+
   let { stretch } = value;
   if (stretch != null) {
     //account for phase vocoder latency
@@ -390,7 +401,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
 
   if (t < ac.currentTime) {
     console.warn(
-      `[superdough]: cannot schedule sounds in the past (target: ${t.toFixed(2)}, now: ${ac.currentTime.toFixed(2)})`,
+      `[audiodbg] cannot schedule sounds in the past (target: ${t.toFixed(2)}, now: ${ac.currentTime.toFixed(2)})`,
     );
     return;
   }
@@ -490,7 +501,16 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   );
 
   const channels = value.channels != null ? mapChannelNumbers(value.channels) : orbitChannels;
+  console.log('[audiodbg] superdough getting orbit', {
+    orbit,
+    channels,
+    s: value.s,
+  });
   const orbitBus = audioController.getOrbit(orbit, channels);
+  console.log('[audiodbg] superdough got orbit', {
+    orbit,
+    hasOrbitBus: !!orbitBus,
+  });
   if (duckorbit != null) {
     audioController.duck(duckorbit, t, duckonset, duckattack, duckdepth);
   }

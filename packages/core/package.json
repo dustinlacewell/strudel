@@ -2,7 +2,7 @@
   "name": "@strudel/core",
   "version": "1.2.4",
   "description": "Port of Tidal Cycles to JavaScript",
-  "main": "index.mjs",
+  "main": "dist/index.mjs",
   "type": "module",
   "publishConfig": {
     "main": "dist/index.mjs"

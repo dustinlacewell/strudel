@@ -266,14 +266,28 @@ export const getTrigger =
     //   ^ this signature is different from hap.context.onTrigger, as set by Pattern.onTrigger(onTrigger)
     // TODO: get rid of deadline after https://codeberg.org/uzu/strudel/pulls/1004
     try {
+      console.log('[audiodbg] getTrigger called', {
+        s: hap.value?.s,
+        n: hap.value?.n,
+        hasOnTrigger: !!hap.context.onTrigger,
+        hasDominantTrigger: !!hap.context.dominantTrigger,
+        t,
+        deadline,
+        duration,
+      });
       if (!hap.context.onTrigger || !hap.context.dominantTrigger) {
+        console.log('[audiodbg] getTrigger calling defaultOutput', { s: hap.value?.s });
         await defaultOutput(hap, deadline, duration, cps, t);
+        console.log('[audiodbg] getTrigger defaultOutput returned', { s: hap.value?.s });
       }
       if (hap.context.onTrigger) {
+        console.log('[audiodbg] getTrigger calling hap.context.onTrigger', { s: hap.value?.s });
         // call signature of output / onTrigger is different...
         await hap.context.onTrigger(hap, getTime(), cps, t);
+        console.log('[audiodbg] getTrigger hap.context.onTrigger returned', { s: hap.value?.s });
       }
     } catch (err) {
+      console.error('[audiodbg] getTrigger error:', err);
       errorLogger(err, 'getTrigger');
     }
   };

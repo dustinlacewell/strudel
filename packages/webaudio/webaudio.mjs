@@ -23,7 +23,17 @@ const hap2value = (hap) => {
 // uses more precise, absolute t if available, see https://github.com/tidalcycles/strudel/pull/1004
 // TODO: refactor output callbacks to eliminate deadline
 export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
-  return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
+  const value = hap2value(hap);
+  console.log('[audiodbg frame] webaudioOutput', {
+    s: value.s,
+    n: value.n,
+    t: t?.toFixed(3),
+    hapDuration: hapDuration?.toFixed(3),
+    cps,
+    hasOnset: hap.hasOnset?.(),
+  });
+  const result = superdough(value, t, hapDuration, cps, hap.whole?.begin.valueOf());
+  return result;
 };
 
 export function webaudioRepl(options = {}) {
