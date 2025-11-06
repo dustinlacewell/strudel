@@ -98,21 +98,32 @@ Pattern.prototype.getPainters = function () {
 
 // encapsulates starting and stopping animation frames
 export class Framer {
-  constructor(onFrame, onError) {
+  constructor(onFrame, onError, id = 'default') {
     this.onFrame = onFrame;
     this.onError = onError;
+    this.id = id;
+    this.isRunning = false;
   }
   start() {
+    if (this.isRunning) {
+      console.warn(`[draw] Framer ${this.id} already running`);
+      return;
+    }
+    this.isRunning = true;
     const self = this;
     let frame = requestAnimationFrame(function updateHighlights(time) {
+      if (!self.isRunning) return;
       try {
         self.onFrame(time);
       } catch (err) {
         self.onError(err);
       }
-      frame = requestAnimationFrame(updateHighlights);
+      if (self.isRunning) {
+        frame = requestAnimationFrame(updateHighlights);
+      }
     });
     self.cancel = () => {
+      self.isRunning = false;
       cancelAnimationFrame(frame);
     };
   }
@@ -126,11 +137,12 @@ export class Framer {
 // syncs animation frames to a cyclist scheduler
 // see vite-vanilla-repl-cm6 for an example
 export class Drawer {
-  constructor(onDraw, drawTime) {
+  constructor(onDraw, drawTime, id = 'drawer-' + Math.random().toString(36).slice(2, 9)) {
     this.visibleHaps = [];
     this.lastFrame = null;
     this.drawTime = drawTime;
     this.painters = [];
+    this.id = id;
     this.framer = new Framer(
       () => {
         if (!this.scheduler) {
@@ -160,6 +172,7 @@ export class Drawer {
       (err) => {
         console.warn('draw error', err);
       },
+      this.id,
     );
   }
   setDrawTime(drawTime) {
